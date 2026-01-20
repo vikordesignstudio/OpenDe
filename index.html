@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBJEKT Design Studio</title>
+    
+    <!-- Підключення React та ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel для трансляції JSX в браузері -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Анімація появи */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- ICONS (SVG Replacements for Lucide-React to work without npm) ---
+        const ArrowRight = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        );
+        const X = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        );
+        const Menu = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        );
+        const ChevronDown = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="6 9 12 15 18 9"></polyline></svg>
+        );
+
+        // --- DATA CONSTANTS ---
+        const PROJECTS = [
+          {
+            id: 1,
+            title: "LUMIÈRE BOTANICS",
+            category: "Cosmetics / Packaging",
+            image: "https://placehold.co/800x1000/e5e5e5/333333?text=Lumiere+Cosmetics",
+            sector: "Beauty & Care",
+            task: "Ребрендинг лінійки органічної косметики для виходу на ринок ЄС.",
+            solution: "Ми відмовилися від традиційного 'крафтового' вигляду на користь аптечної естетики з преміальним акцентом. Використано тиснення та тактильний папір.",
+            result: "Входження в 3 великі рітейл-мережі протягом 6 місяців після релончу.",
+            images: [
+              "https://placehold.co/1200x800/e5e5e5/333333?text=Mockup+Group",
+              "https://placehold.co/1200x800/f0f0f0/333333?text=Texture+Detail",
+              "https://placehold.co/1200x800/e5e5e5/333333?text=Product+Shot"
+            ]
+          },
+          {
+            id: 2,
+            title: "GRAIN & CO",
+            category: "FMCG / Food",
+            image: "https://placehold.co/800x1000/d4d4d4/333333?text=Grain+Bakery",
+            sector: "Food Retail",
+            task: "Створення айдентики для мережі артизанальних пекарень.",
+            solution: "Мінімалістична система, що базується на формі зерна та стриманій палітрі. Упаковка працює як носій маніфесту бренду.",
+            result: "Зростання впізнаваності бренду на 40% у локальному регіоні.",
+            images: [
+              "https://placehold.co/1200x800/d4d4d4/333333?text=Packaging+Series",
+              "https://placehold.co/1200x800/e0e0e0/333333?text=Identity+System"
+            ]
+          },
+          {
+            id: 3,
+            title: "PURE WATER",
+            category: "Beverage / Identity",
+            image: "https://placehold.co/800x1000/f5f5f5/333333?text=Pure+Water",
+            sector: "Beverages",
+            task: "Дизайн пляшки та етикетки для мінеральної води преміум-сегменту.",
+            solution: "Прозорість як головна метафора. Використання складної форми скла замість гучної графіки.",
+            result: "Золото на Pentawards 2024.",
+            images: [
+              "https://placehold.co/1200x800/f5f5f5/333333?text=Bottle+Shape",
+              "https://placehold.co/1200x800/fafafa/333333?text=Label+Detail"
+            ]
+          },
+          {
+            id: 4,
+            title: "AERIS CANDLES",
+            category: "Home / Packaging",
+            image: "https://placehold.co/800x1000/dddddd/333333?text=Aeris+Candles",
+            sector: "Home Decor",
+            task: "Упаковка для лімітованої серії ароматичних свічок.",
+            solution: "Створення 'ритуалу' розпаковки. Багатошарова конструкція коробки.",
+            result: "Sold out першої партії за 48 годин.",
+            images: [
+              "https://placehold.co/1200x800/dddddd/333333?text=Unboxing+Experience",
+              "https://placehold.co/1200x800/eeeeee/333333?text=Product+Lineup"
+            ]
+          }
+        ];
+
+        const SERVICES = [
+          {
+            title: "Brand Identity",
+            desc: "Візуальні системи, що масштабуються. Логотип, типографіка, кольорова схема, гайдлайни.",
+            items: ["Дослідження та стратегія", "Логотип та знак", "Візуальна мова", "Brandbook"]
+          },
+          {
+            title: "Packaging Design",
+            desc: "Упаковка, яка продає продукт на полиці. Від форми до переддрукарської підготовки.",
+            items: ["Концепція упаковки", "Форм-фактор", "Дизайн етикетки", "Супровід друку"]
+          },
+          {
+            title: "Art Direction",
+            desc: "Контроль візуальної цілісності бренду у всіх каналах комунікації.",
+            items: ["Фотостиль", "Креативний нагляд", "Матеріали для запуску"]
+          }
+        ];
+
+        const FAQS = [
+          {
+            q: "Ви працюєте зі стартапами?",
+            a: "Так, якщо у стартапа є сформований бізнес-план та розуміння свого продукту. Ми не розробляємо 'тестові' логотипи за $100."
+          },
+          {
+            q: "Скільки займає розробка упаковки?",
+            a: "В середньому від 4 до 8 тижнів. Це включає дослідження, концептуалізацію, правки та підготовку файлів до друку."
+          },
+          {
+            q: "Чи займаєтесь ви друком?",
+            a: "Ми не друкарня, але ми здійснюємо авторський нагляд. Ми готуємо ідеальні технічні файли та можемо порекомендувати перевірених підрядників."
+          },
+          {
+            q: "Що входить у вартість?",
+            a: "Повний цикл розробки, ліцензійні права на фінальний дизайн, підготовка файлів у всіх необхідних форматах."
+          }
+        ];
+
+        // --- SHARED COMPONENTS ---
+
+        const Button = ({ children, onClick, dark = true, type = "button", className = "" }) => (
+          <button 
+            type={type}
+            onClick={onClick}
+            className={`
+              px-8 py-4 text-sm font-medium tracking-widest uppercase transition-all duration-300 border
+              ${dark 
+                ? 'bg-neutral-900 text-white border-neutral-900 hover:bg-transparent hover:text-neutral-900' 
+                : 'bg-transparent text-neutral-900 border-neutral-900 hover:bg-neutral-900 hover:text-white'}
+              ${className}
+            `}
+          >
+            {children}
+          </button>
+        );
+
+        const CaseCard = ({ project, onClick }) => (
+          <div onClick={() => onClick(project.id)} className="group cursor-pointer block">
+            <div className="relative overflow-hidden aspect-[4/5] bg-neutral-200 mb-4">
+              <img 
+                src={project.image} 
+                alt={project.title} 
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-90 group-hover:opacity-100"
+                loading="lazy"
+              />
+            </div>
+            <div className="flex justify-between items-baseline border-t border-neutral-200 pt-3">
+              <h3 className="text-lg font-semibold tracking-tight">{project.title}</h3>
+              <span className="text-xs text-neutral-500 uppercase tracking-wide">{project.category}</span>
+            </div>
+          </div>
+        );
+
+        const Header = ({ setView, view }) => {
+          const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+
+          const navClick = (dest) => {
+            setView(dest);
+            setIsMenuOpen(false);
+            window.scrollTo(0,0);
+          };
+
+          return (
+            <header className="fixed top-0 left-0 w-full z-50 bg-neutral-50/90 backdrop-blur-sm border-b border-neutral-200 transition-all duration-300">
+              <div className="max-w-screen-xl mx-auto px-6 h-20 flex justify-between items-center">
+                <div 
+                  onClick={() => navClick('home')} 
+                  className="text-2xl font-bold tracking-tighter cursor-pointer uppercase select-none z-50 relative"
+                >
+                  Objekt.
+                </div>
+
+                {/* Desktop Nav */}
+                <nav className="hidden md:flex gap-8 text-sm font-medium tracking-wide uppercase">
+                  {['work', 'studio', 'contact'].map((item) => (
+                    <button 
+                      key={item}
+                      onClick={() => navClick(item)}
+                      className={`hover:text-neutral-500 transition-colors ${view === item ? 'text-neutral-500' : 'text-neutral-900'}`}
+                    >
+                      {item === 'work' ? 'Проєкти' : item === 'studio' ? 'Студія' : 'Контакти'}
+                    </button>
+                  ))}
+                </nav>
+
+                {/* Mobile Toggle */}
+                <button className="md:hidden z-50 relative" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+                  {isMenuOpen ? <X /> : <Menu />}
+                </button>
+              </div>
+
+              {/* Mobile Menu Overlay */}
+              {isMenuOpen && (
+                <div className="fixed inset-0 bg-neutral-50 z-40 pt-24 px-6 flex flex-col gap-6 animate-fade-in">
+                   {['home', 'work', 'studio', 'contact'].map((item) => (
+                    <button 
+                      key={item}
+                      onClick={() => navClick(item)}
+                      className="text-left text-3xl font-light border-b border-neutral-200 pb-4 capitalize"
+                    >
+                      {item === 'work' ? 'Проєкти' : item === 'studio' ? 'Студія' : item === 'home' ? 'Головна' : 'Контакти'}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </header>
+          );
+        };
+
+        const Footer = ({ setView }) => (
+          <footer className="bg-neutral-900 text-neutral-400 py-16 px-6">
+            <div className="max-w-screen-xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+              <div className="col-span-1 md:col-span-2">
+                <h3 className="text-white text-3xl font-bold tracking-tighter mb-6 uppercase">Objekt.</h3>
+                <p className="max-w-xs text-sm leading-relaxed">
+                  Студія дизайну упаковки та брендингу для фізичних продуктів. 
+                  Ми створюємо візуальні системи, що працюють на полиці та в діджитал.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4">Навігація</h4>
+                <ul className="space-y-2 text-sm">
+                  <li><button onClick={() => {setView('work'); window.scrollTo(0,0)}} className="hover:text-white transition-colors">Проєкти</button></li>
+                  <li><button onClick={() => {setView('studio'); window.scrollTo(0,0)}} className="hover:text-white transition-colors">Студія & Процес</button></li>
+                  <li><button onClick={() => {setView('contact'); window.scrollTo(0,0)}} className="hover:text-white transition-colors">Контакти</button></li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4">Social</h4>
+                <ul className="space-y-2 text-sm">
+                  <li><a href="#" className="hover:text-white transition-colors">Instagram</a></li>
+                  <li><a href="#" className="hover:text-white transition-colors">Behance</a></li>
+                  <li><a href="#" className="hover:text-white transition-colors">LinkedIn</a></li>
+                </ul>
+              </div>
+            </div>
+            <div className="max-w-screen-xl mx-auto mt-16 pt-8 border-t border-neutral-800 flex flex-col md:flex-row justify-between text-xs text-neutral-500">
+              <p>© 2024 OBJEKT Studio. Kyiv, Ukraine.</p>
+              <p>All rights reserved.</p>
+            </div>
+          </footer>
+        );
+
+        // --- PAGE VIEWS ---
+
+        const HomeView = ({ setView, setProjectId }) => (
+          <div className="pt-20 animate-fade-in">
+            {/* HERO SECTION */}
+            <section className="min-h-[85vh] flex flex-col justify-center px-6 max-w-screen-xl mx-auto">
+              <h1 className="text-5xl md:text-8xl font-light tracking-tighter leading-[1.1] mb-8 max-w-4xl text-neutral-900">
+                Дизайн упаковки <br />
+                <span className="text-neutral-400 italic">для фізичних продуктів.</span>
+              </h1>
+              <p className="text-lg md:text-xl text-neutral-600 max-w-xl leading-relaxed mb-12">
+                Ми перетворюємо FMCG бренди на візуальний досвід. 
+                Студійний підхід до айдентики, позбавлений зайвого шуму.
+              </p>
+              <div>
+                <Button onClick={() => setView('work')}>Переглянути Кейси</Button>
+              </div>
+            </section>
+
+            {/* SERVICES PREVIEW */}
+            <section className="py-24 border-t border-neutral-200 px-6">
+              <div className="max-w-screen-xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div>
+                  <h4 className="text-sm font-bold uppercase tracking-widest mb-4 text-neutral-400">Спеціалізація</h4>
+                </div>
+                <div className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+                  {SERVICES.map((s, i) => (
+                    <div key={i}>
+                      <h3 className="text-2xl font-light mb-3">{s.title}</h3>
+                      <p className="text-sm text-neutral-500 leading-relaxed">{s.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* SELECTED WORKS */}
+            <section className="py-24 bg-neutral-100 px-6">
+              <div className="max-w-screen-xl mx-auto">
+                <div className="flex justify-between items-end mb-12">
+                  <h2 className="text-4xl font-light tracking-tighter">Вибрані роботи</h2>
+                  <button 
+                    onClick={() => setView('work')} 
+                    className="hidden md:flex items-center gap-2 text-sm uppercase tracking-widest hover:text-neutral-500 transition-colors"
+                  >
+                    Всі проєкти <ArrowRight size={16}/>
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-16">
+                  {PROJECTS.slice(0, 2).map(project => (
+                    <CaseCard 
+                      key={project.id} 
+                      project={project} 
+                      onClick={(id) => { setProjectId(id); setView('project'); window.scrollTo(0,0); }} 
+                    />
+                  ))}
+                </div>
+                <div className="mt-12 md:hidden">
+                  <Button onClick={() => setView('work')} dark={false} className="w-full">Всі проєкти</Button>
+                </div>
+              </div>
+            </section>
+
+            {/* APPROACH SHORT */}
+            <section className="py-32 px-6">
+              <div className="max-w-screen-xl mx-auto text-center">
+                <h2 className="text-3xl md:text-5xl font-light leading-tight max-w-4xl mx-auto mb-12">
+                  "Ми не малюємо картинки. Ми будуємо систему, яка вирішує бізнес-задачу та виділяє продукт на переповненій полиці."
+                </h2>
+                <Button onClick={() => setView('studio')}>Про наш підхід</Button>
+              </div>
+            </section>
+          </div>
+        );
+
+        const WorkView = ({ setView, setProjectId }) => (
+          <div className="pt-32 pb-24 px-6 min-h-screen animate-fade-in">
+            <div className="max-w-screen-xl mx-auto">
+              <h1 className="text-5xl font-light tracking-tighter mb-16">Проєкти</h1>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-20">
+                {PROJECTS.map(project => (
+                  <CaseCard 
+                    key={project.id} 
+                    project={project} 
+                    onClick={(id) => { setProjectId(id); setView('project'); window.scrollTo(0,0); }} 
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+
+        const ProjectDetailView = ({ projectId, setView }) => {
+          const project = PROJECTS.find(p => p.id === projectId);
+          
+          if (!project) return null;
+
+          return (
+            <div className="pt-32 pb-24 px-6 animate-fade-in">
+              <div className="max-w-screen-xl mx-auto">
+                <button onClick={() => setView('work')} className="text-xs uppercase tracking-widest mb-8 text-neutral-500 hover:text-neutral-900 transition-colors">
+                  ← Назад до списку
+                </button>
+                
+                {/* Header */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-20">
+                  <div>
+                    <h1 className="text-5xl md:text-7xl font-light tracking-tighter mb-4">{project.title}</h1>
+                    <p className="text-xl text-neutral-500">{project.category}</p>
+                  </div>
+                  <div className="flex flex-col justify-end">
+                      <div className="grid grid-cols-2 gap-8 text-sm">
+                        <div>
+                          <span className="block text-neutral-400 uppercase tracking-wider text-xs mb-1">Клієнт / Сфера</span>
+                          {project.sector}
+                        </div>
+                        <div>
+                          <span className="block text-neutral-400 uppercase tracking-wider text-xs mb-1">Послуга</span>
+                          {project.category.split('/')[1]}
+                        </div>
+                      </div>
+                  </div>
+                </div>
+
+                {/* Main Image */}
+                <div className="mb-24 bg-neutral-100">
+                  <img src={project.image} alt="Main" className="w-full h-auto object-cover max-h-[80vh]" />
+                </div>
+
+                {/* Challenge / Solution */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-24">
+                  <div>
+                    <h3 className="text-lg font-bold uppercase tracking-widest mb-4">Задача</h3>
+                  </div>
+                  <div className="col-span-2">
+                    <p className="text-lg md:text-xl leading-relaxed font-light text-neutral-800">{project.task}</p>
+                  </div>
+                  
+                  <div className="border-t border-neutral-200 col-span-full my-4"></div>
+
+                  <div>
+                      <h3 className="text-lg font-bold uppercase tracking-widest mb-4">Рішення</h3>
+                  </div>
+                  <div className="col-span-2">
+                    <p className="text-lg md:text-xl leading-relaxed font-light text-neutral-800">{project.solution}</p>
+                  </div>
+                </div>
+
+                {/* Gallery */}
+                <div className="space-y-12 mb-24">
+                  {project.images.map((img, idx) => (
+                    <div key={idx} className="bg-neutral-100">
+                      <img src={img} alt={`Detail ${idx}`} className="w-full h-auto" />
+                    </div>
+                  ))}
+                </div>
+
+                  {/* Result */}
+                  <div className="bg-neutral-100 p-12 md:p-20 text-center mb-24">
+                    <h3 className="text-xs font-bold uppercase tracking-widest mb-6 text-neutral-500">Результат</h3>
+                    <p className="text-2xl md:text-4xl font-light max-w-3xl mx-auto">{project.result}</p>
+                  </div>
+
+                  <div className="text-center">
+                    <h4 className="text-2xl mb-8">Сподобався підхід?</h4>
+                    <Button onClick={() => setView('contact')}>Обговорити проєкт</Button>
+                  </div>
+              </div>
+            </div>
+          );
+        };
+
+        const StudioView = ({ setView }) => (
+          <div className="pt-32 pb-24 px-6 animate-fade-in">
+            <div className="max-w-screen-xl mx-auto">
+              
+              {/* Intro */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-16 mb-32">
+                <h1 className="text-5xl font-light tracking-tighter">Студія</h1>
+                <div className="text-lg leading-relaxed text-neutral-600 space-y-6">
+                  <p>
+                    OBJEKT — це дизайн-бюро з фокусом на FMCG та роздрібну торгівлю. 
+                    Ми віримо, що упаковка є найважливішим каналом комунікації бренду, 
+                    тому що вона єдина залишається з клієнтом сам на сам.
+                  </p>
+                  <p>
+                    Ми не працюємо «на потоці». Кожен проєкт — це глибоке занурення 
+                    в бізнес-процеси клієнта та поведінку споживача.
+                  </p>
+                </div>
+              </div>
+
+              {/* Services Detail */}
+              <div className="mb-32">
+                <h2 className="text-sm font-bold uppercase tracking-widest mb-12 border-b border-neutral-200 pb-4">Наші послуги</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+                  {SERVICES.map((s, i) => (
+                    <div key={i} className="bg-neutral-50 p-8 border border-neutral-100">
+                      <h3 className="text-2xl font-light mb-6">{s.title}</h3>
+                      <ul className="space-y-3">
+                        {s.items.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-3 text-sm text-neutral-600">
+                            <span className="mt-1 w-1.5 h-1.5 bg-neutral-900 rounded-full flex-shrink-0"></span>
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Process */}
+              <div className="mb-32">
+                  <h2 className="text-sm font-bold uppercase tracking-widest mb-12 border-b border-neutral-200 pb-4">Процес роботи</h2>
+                  <div className="space-y-0">
+                    {[
+                      { num: '01', title: 'Discovery', text: 'Брифінг, аналіз ринку, полиці та конкурентів. Формування стратегічної гіпотези.' },
+                      { num: '02', title: 'Concept', text: 'Розробка візуальних напрямків. Ескізування, пошук форми та матеріалів.' },
+                      { num: '03', title: 'Design System', text: 'Деталізація обраного напрямку. Масштабування на всю лінійку продуктів (SKU).' },
+                      { num: '04', title: 'Production', text: 'Переддрукарська підготовка (DTP), вибір паперу, пантонів, технологій друку.' }
+                    ].map((step, idx) => (
+                      <div key={idx} className="flex flex-col md:flex-row py-8 border-b border-neutral-200 gap-6 md:gap-24 group hover:bg-neutral-50 transition-colors px-4 cursor-default">
+                        <span className="text-xs font-bold text-neutral-400 pt-2">{step.num}</span>
+                        <h3 className="text-2xl md:text-3xl font-light w-1/3">{step.title}</h3>
+                        <p className="text-neutral-500 max-w-md pt-1">{step.text}</p>
+                      </div>
+                    ))}
+                  </div>
+              </div>
+
+              {/* FAQ */}
+              <div className="max-w-3xl">
+                <h2 className="text-sm font-bold uppercase tracking-widest mb-12 border-b border-neutral-200 pb-4">Питання та відповіді</h2>
+                <div className="space-y-6">
+                  {FAQS.map((faq, i) => (
+                    <div key={i} className="collapse collapse-arrow bg-neutral-50 rounded-none border-b border-neutral-200 last:border-0">
+                        <details className="group">
+                          <summary className="flex justify-between items-center font-medium cursor-pointer list-none py-4 px-6 hover:bg-neutral-100 transition-colors">
+                            <span>{faq.q}</span>
+                            <span className="transition-transform duration-300 group-open:rotate-180">
+                              <ChevronDown size={16} />
+                            </span>
+                          </summary>
+                          <div className="text-neutral-600 mt-2 px-6 pb-4 text-sm leading-relaxed">
+                            {faq.a}
+                          </div>
+                        </details>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+          </div>
+        );
+
+        const ContactView = () => (
+          <div className="pt-32 pb-24 px-6 min-h-screen bg-neutral-50 animate-fade-in">
+            <div className="max-w-screen-xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-20">
+              
+              <div>
+                <h1 className="text-5xl font-light tracking-tighter mb-8">Почати проєкт</h1>
+                <p className="text-lg text-neutral-600 mb-12">
+                  Заповніть форму, щоб ми могли краще зрозуміти вашу задачу. 
+                  Ми відповідаємо протягом 24 годин у робочі дні.
+                </p>
+                
+                <div className="mb-12">
+                  <h4 className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-2">Email</h4>
+                  <a href="mailto:hello@objekt.studio" className="text-2xl hover:text-neutral-500 transition-colors">hello@objekt.studio</a>
+                </div>
+                
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-2">Office</h4>
+                  <p className="text-xl">Київ, вул. Рейтарська 21/13</p>
+                </div>
+              </div>
+
+              <div className="bg-white p-8 md:p-12 shadow-sm border border-neutral-100">
+                <form className="space-y-8" onSubmit={(e) => e.preventDefault()}>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider mb-2">Ім'я</label>
+                        <input type="text" className="w-full border-b border-neutral-300 py-2 focus:outline-none focus:border-neutral-900 transition-colors bg-transparent placeholder-neutral-300" placeholder="Ваше ім'я" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider mb-2">Компанія</label>
+                        <input type="text" className="w-full border-b border-neutral-300 py-2 focus:outline-none focus:border-neutral-900 transition-colors bg-transparent placeholder-neutral-300" placeholder="Назва бренду" />
+                      </div>
+                  </div>
+
+                  <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-2">Email</label>
+                      <input type="email" className="w-full border-b border-neutral-300 py-2 focus:outline-none focus:border-neutral-900 transition-colors bg-transparent placeholder-neutral-300" placeholder="email@company.com" />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-2">Тип проєкту</label>
+                      <select className="w-full border-b border-neutral-300 py-2 focus:outline-none focus:border-neutral-900 bg-transparent text-neutral-700">
+                        <option>Брендинг (з нуля)</option>
+                        <option>Редизайн / Рефреш</option>
+                        <option>Дизайн упаковки</option>
+                        <option>Інше</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-2">Бюджет (USD)</label>
+                      <select className="w-full border-b border-neutral-300 py-2 focus:outline-none focus:border-neutral-900 bg-transparent text-neutral-700">
+                        <option>$2k - $5k</option>
+                        <option>$5k - $10k</option>
+                        <option>$10k+</option>
+                        <option>Не визначено</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider mb-2">Деталі задачі</label>
+                    <textarea rows="4" className="w-full border-b border-neutral-300 py-2 focus:outline-none focus:border-neutral-900 bg-transparent placeholder-neutral-300 resize-none" placeholder="Розкажіть коротко про ваш продукт та цілі..."></textarea>
+                  </div>
+
+                  <div className="pt-4">
+                    <Button className="w-full md:w-auto">Надіслати запит</Button>
+                  </div>
+
+                </form>
+              </div>
+
+            </div>
+          </div>
+        );
+
+        // --- MAIN APP COMPONENT ---
+
+        const App = () => {
+          const [view, setView] = React.useState('home');
+          const [projectId, setProjectId] = React.useState(null);
+
+          React.useEffect(() => {
+            // Scroll to top on view change
+            window.scrollTo(0, 0);
+          }, [view]);
+
+          return (
+            <div className="font-sans bg-neutral-50 text-neutral-900 min-h-screen selection:bg-neutral-900 selection:text-white flex flex-col justify-between">
+              <Header setView={setView} view={view} />
+              
+              <main className="flex-grow">
+                {view === 'home' && <HomeView setView={setView} setProjectId={setProjectId} />}
+                {view === 'work' && <WorkView setView={setView} setProjectId={setProjectId} />}
+                {view === 'project' && <ProjectDetailView projectId={projectId} setView={setView} />}
+                {view === 'studio' && <StudioView setView={setView} />}
+                {view === 'contact' && <ContactView />}
+              </main>
+
+              <Footer setView={setView} />
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
